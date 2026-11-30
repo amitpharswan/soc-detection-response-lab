@@ -26,21 +26,6 @@ The lab demonstrates an end-to-end detection workflow:
 | Splunk Universal Forwarder | Collects and forwards endpoint logs to Splunk |
 | Splunk Enterprise | Central log search, detection, alerting, and dashboard platform |
 
-```mermaid
-flowchart LR
-    K[Kali Linux<br/>Controlled test source]
-    W[Windows 11 VM<br/>Security and PowerShell logs]
-    U[Ubuntu Linux VM<br/>auth.log]
-    F[Splunk Universal Forwarder]
-    S[Splunk Enterprise<br/>macOS host]
-    K --> W
-    K --> U
-    W --> F
-    U --> F
-    F -->|TCP 9997| S
-    S --> D[Searches · Alerts · Dashboards]
-```
-
 ## Technology Stack
 
 - **SIEM:** Splunk Enterprise 10.6.1.1
