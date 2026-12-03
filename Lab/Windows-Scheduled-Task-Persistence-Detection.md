@@ -1,4 +1,4 @@
-# Stage 6 — Windows Scheduled Task Persistence Detection and Investigation
+# Windows Scheduled Task Persistence Detection and Investigation
 
 ## 1. Overview
 
@@ -239,3 +239,9 @@ The analyst must inspect the task's creator, action, execution context, trigger 
 - Events 100 and 200 provide execution lifecycle context.
 - Events 201 and 102 help establish action and task completion.
 - A task creation alert does not automatically mean malicious activity.
+
+---
+**Outcome:** 
+
+The controlled scheduled task creation was recorded in Windows Security Event 4698.
+The Splunk detection and scheduled alert were validated and the dashboard was created.
