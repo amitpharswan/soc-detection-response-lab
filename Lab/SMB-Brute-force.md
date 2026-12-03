@@ -2,12 +2,11 @@
 
 ## 1. Overview
 
-This lab simulated repeated incorrect SMB password attempts against a Windows local account. The objective was to detect the failed logons in Splunk, validate a scheduled alert, and investigate the resulting activity.
+This lab simulated repeated incorrect SMB password attempts against a Windows local account. The objective was to detect the failed logons in Splunk, validate a scheduled alert and investigate the resulting activity.
 
 | Metadata | Details |
-|---|---|
+|:---|:---|
 | Scenario | Windows SMB password-guessing simulation |
-| Date | 20 November 2026 |
 | Source | Kali Linux — `192.168.64.6` |
 | Target | Windows — `DESKTOP-PPSKJ22` (`192.168.64.8`) |
 | Target account | `soc_lab` |
@@ -19,7 +18,9 @@ This was an authorized lab simulation. The collected evidence did not establish 
 
 ## 2. Attack Simulation
 
-A dedicated local account, `soc_lab`, and an SMB share named `SOC-Lab` were used. A successful baseline SMB login had previously confirmed that the account and share were reachable.
+A dedicated local account `soc_lab` and an SMB share named `SOC-Lab` were used. 
+
+**A successful baseline SMB login had previously confirmed** that the account and share were reachable.
 
 Four incorrect-password attempts were entered manually from Kali:
 
@@ -29,8 +30,8 @@ smbclient //192.168.64.8/SOC-Lab -U 'DESKTOP-PPSKJ22\soc_lab'
 
 Windows recorded four failed logons:
 
-| Date and time (IST) | Event ID |
-|---|---:|
+| Time | Event ID |
+|:---:|:---:|
 | 20 November 2026, 15:14:10 | 4625 |
 | 20 November 2026, 15:14:15 | 4625 |
 | 20 November 2026, 15:14:20 | 4625 |
@@ -86,7 +87,9 @@ Event ID `4625` represents a failed logon. The search retained these events and 
 | where failed_attempts >= 4
 ```
 
-The grouping keeps different source IPs and target accounts separate. The threshold of four failures was used for this lab validation; it is not a universal production threshold.
+**The grouping keeps different source IPs and target accounts separate.**
+
+*The threshold of four failures was used for this lab validation.*
 
 ### 3.4 Complete detection SPL
 
@@ -128,7 +131,7 @@ The search:
 The first explicitly documented four-failure detection result was:
 
 | First seen | Last seen | Target host | Source IP | Workstation | Account | Failures |
-|---|---|---|---|---|---|---:|
+|:---|:---|:---|:---|:---|:---|:---:|
 | 2026-11-20 13:25:24 | 2026-11-20 13:25:42 | `DESKTOP-PPSKJ22` | `192.168.64.6` | `KALI` | `soc_lab` | 4 |
 
 This result is from an earlier recorded test. The four failures at 15:14 were a later controlled test. The scheduled alert was subsequently observed triggering at 15:15:01 IST.
@@ -136,7 +139,7 @@ This result is from an earlier recorded test. The four failures at 15:14 were a 
 ### 3.6 Threshold validation
 
 | Test | Observed result | Outcome |
-|---|---|---|
+|:---|:---|:---:|
 | One failure from one source | No detection result | Passed |
 | Three failures from one source | No detection result | Passed |
 | Four failures from one source | Detection result | Passed |
@@ -147,7 +150,7 @@ The source-grouping test used Kali (`192.168.64.6`) and Ubuntu (`192.168.64.5`).
 ## 4. Scheduled Alert
 
 | Setting | Configured value |
-|---|---|
+|:---|:---|
 | Alert name | `Windows - SMB Brute Force Detection` |
 | Alert type | Scheduled |
 | Schedule | Every five minutes (`*/5 * * * *`) |
@@ -166,14 +169,12 @@ The alert was saved and enabled. A triggered-alert record was observed at `2026-
 ## 5. MITRE ATT&CK Mapping
 
 | Field | Mapping |
-|---|---|
+|:---|:---|
 | Tactic | Credential Access |
 | Technique | [T1110 — Brute Force](https://attack.mitre.org/techniques/T1110/) |
 | Sub-technique | [T1110.001 — Password Guessing](https://attack.mitre.org/techniques/T1110/001/) |
 
 **Justification:** The simulation generated repeated incorrect password attempts against one account over SMB. The Windows 4625 events and Splunk results showed repeated failures against `soc_lab` from the same source. This behavior is consistent with password guessing.
-
-The test did not demonstrate password cracking, password spraying, credential stuffing, or successful compromise.
 
 ## 6. SOC Investigation and Assessment
 
@@ -242,15 +243,10 @@ The original document identifies these screenshot paths:
 
 The screenshots were not supplied with the document. Add genuine screenshots from Splunk before publishing the corresponding image references.
 
-## 9. Limitations and Lessons Learned
+---
+**Outcome:** 
+The controlled SMB password-guessing activity was detected.
 
-- The documented search uses `index=*`. Confirm the intended index, source, and sourcetype before using it as a production detection.
-- Raw XML fields were extracted with `rex` because `spath` did not populate the required fields during testing.
-- `bin _time span=5m` creates fixed five-minute buckets. It is not a rolling five-minute window.
-- Four failures is a lab-specific threshold, not a universal production threshold.
-- The documented SPL uses a 30-minute search range, while the alert configuration records a 15-minute search window. Verify the saved alert settings.
-- Splunk displayed a trial-license warning that scheduled searches would not run after the Enterprise Trial License expired.
+The scheduled alert triggered.
 
-The exercise demonstrated how repeated SMB authentication failures can be detected through Windows Security events and investigated in Splunk. It also highlighted the importance of validating field extraction, time windows, thresholds, and alert configuration.
-
-**Outcome:** The controlled SMB password-guessing activity was detected, the scheduled alert triggered, the available authentication evidence was investigated, and the behavior was mapped to MITRE ATT&CK T1110.001. The four-panel dashboard was created and confirmed visible in View mode. Findings are limited to the events and time windows reviewed.
+The available authentication evidence was investigated and the behavior was mapped to MITRE ATT&CK T1110.001. 
