@@ -123,15 +123,14 @@
 | Visualization | Splunk SOC dashboard |
 
 ## Detection Coverage
-
 | Detection | Data Source | MITRE ATT&CK |
 |:---|:---|:---|
-| Windows Brute Force | Windows Security Logs | T1110 |
-| Linux SSH Brute Force | Linux Authentication Logs | T1110 |
-| Suspicious PowerShell Activity | Windows Process / PowerShell Telemetry | T1059.001 |
-| Suspicious Process Execution | Sysmon | Behavior-dependent |
-| Scheduled Task Persistence | Windows / Sysmon Telemetry | T1053.005 |
-| Privilege-Related Activity | Windows Security Logs | Context-dependent |
+| [Linux SSH Brute Force](./Lab/Linux-SSH-Brute-force.md) | Linux Authentication Logs (`/var/log/auth.log`) | [T1110.001 – Password Guessing](https://attack.mitre.org/techniques/T1110/001/) |
+| [SMB Brute Force](./Lab/SMB-Brute-force.md) | Windows Security Logs (Event ID 4625) | [T1110.001 – Password Guessing](https://attack.mitre.org/techniques/T1110/001/) |
+| [Linux Sudo Privilege Escalation](./Lab/Linux-Sudo-Privilege-Escalation.md) | Linux Authentication Logs (`/var/log/auth.log`) | [T1548.003 – Sudo and Sudo Caching](https://attack.mitre.org/techniques/T1548/003/) |
+| [Windows PowerShell Encoded Command Execution](./Lab/Windows-PowerShell-Encoded-Command-Detection.md) | Windows Security Logs (Event ID 4688) / PowerShell Operational Logs (Event ID 4104) | [T1059.001 – PowerShell](https://attack.mitre.org/techniques/T1059/001/) |
+| [Windows Scheduled Task Persistence](./Lab/Windows-Scheduled-Task-Persistence-Detection.md) | Windows Security Logs (Event ID 4698) / Task Scheduler Operational Logs | [T1053.005 – Scheduled Task](https://attack.mitre.org/techniques/T1053/005/) |
+| [Windows Local Account Creation and Administrators Group Modification](./Lab/Windows-Local-Account-Admin-Group-Modification.md) | Windows Security Logs (Event IDs 4720, 4732) | [T1136.001 – Local Account](https://attack.mitre.org/techniques/T1136/001/) / [T1098.007 – Additional Local or Domain Groups](https://attack.mitre.org/techniques/T1098/007/) |
 
 ## Investigation & Incident Response
 
