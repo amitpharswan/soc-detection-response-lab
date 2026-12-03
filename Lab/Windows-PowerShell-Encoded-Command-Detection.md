@@ -5,7 +5,7 @@
 This lab validated detection of Windows PowerShell processes launched with the `-EncodedCommand` or abbreviated `-enc` parameter. The test used a harmless command that printed a marker string. Splunk collected Windows process-creation and PowerShell script-block events, detected the encoded process launch, triggered a scheduled alert, and supported investigation.
 
 | Metadata | Details |
-|---|---|
+|:---|:---|
 | Scenario | Encoded PowerShell command execution |
 | Windows host | `DESKTOP-PPSKJ22` |
 | Test account | `window` |
@@ -16,12 +16,11 @@ This lab validated detection of Windows PowerShell processes launched with the `
 | Supporting event | 4104 — PowerShell Script Block Logging |
 | Outcome | Detection and alert validated during authorized lab testing |
 
-Encoded PowerShell is not inherently malicious. The command, account, host, parent process, and surrounding activity must be reviewed before assigning incident severity.
 
 ## 2. Lab Environment
 
 | Component | Configuration |
-|---|---|
+|:---|:---|
 | Endpoint | Windows 11 Home ARM |
 | Hostname | `DESKTOP-PPSKJ22` |
 | Account used for test | `window` |
@@ -83,8 +82,8 @@ This setting allows Event 4688 to include command-line information when Windows 
 ## 4. Events Used for Detection and Investigation
 
 | Event ID | Log source | Purpose |
-|---|---|---|
-| 4688 | Windows Security | Process creation, process path, parent process, account, and command line |
+|:---|:---|:---|
+| 4688 | Windows Security | Process creation, process path, parent process, account and command line |
 | 4104 | PowerShell Operational | PowerShell script-block content |
 
 Event 4688 is the primary detection source because it records the process launch and command-line parameter. Event 4104 is supporting evidence that can help an analyst inspect the script content.
@@ -175,7 +174,6 @@ The search:
 5. Detects the `-EncodedCommand` or `-enc` command-line parameter.
 6. Returns the process context for analyst review.
 
-**Validation note:** Test the process-name regular expression against the raw Event 4688 records in your Splunk environment. The process path is expected to end in `powershell.exe` or `pwsh.exe`. If your XML field extraction or quoting differs, adjust the `rex` extraction to match the raw event.
 
 ### 6.4 Supporting Event 4104 search
 
@@ -194,7 +192,7 @@ Use the raw event to inspect the script-block content and any available process 
 ### 6.5 Scheduled alert configuration
 
 | Setting | Recorded value |
-|---|---|
+|:---|:---|
 | Alert name | `Windows - PowerShell Encoded Command Execution` |
 | Type | Scheduled |
 | Schedule | Every 5 minutes |
@@ -208,14 +206,13 @@ Use the raw event to inspect the script-block content and any available process 
 
 The alert was enabled and successfully triggered during the second controlled simulation.
 
-The High value is the configured detection severity. It is not, by itself, the analyst's assessment of the authorized test.
 
 ## 7. Detection Evidence and Investigation
 
 ### 7.1 Event 4688 — Process Creation
 
 | Field | Observed value |
-|---|---|
+|:---|:---|
 | Time | `2026-11-22 19:26:46.327` |
 | Host | `DESKTOP-PPSKJ22` |
 | User | `window` |
@@ -228,7 +225,7 @@ The High value is the configured detection severity. It is not, by itself, the a
 ### 7.2 Event 4104 — Script Block Logging
 
 | Field | Observed value |
-|---|---|
+|:---|:---|
 | Time | `2026-11-22 19:26:46.882` |
 | Host | `DESKTOP-PPSKJ22` |
 | Event ID | 4104 |
@@ -238,7 +235,7 @@ The High value is the configured detection severity. It is not, by itself, the a
 
 The events occurred approximately 555 milliseconds apart. Event 4688 recorded the encoded process command line, while Event 4104 recorded the harmless decoded script content.
 
-The source evidence provided a Process ID for Event 4104 but did not provide the corresponding process ID from Event 4688. Therefore, the events are temporally consistent and support the same controlled test, but exact process-level correlation is not established by the recorded fields alone.
+The source evidence provided a Process ID for Event 4104 but did not provide the corresponding process ID from Event 4688. Therefore the events are temporally consistent and support the same controlled test but exact process-level correlation is not established by the recorded fields alone.
 
 ### 7.3 Investigation conclusions
 
@@ -252,39 +249,26 @@ The investigation established that:
 6. The decoded script was a harmless `Write-Output` command.
 7. The scheduled Splunk alert triggered successfully.
 
-**Classification:** Authorized lab security test.
-
-**Analyst outcome:** No confirmed compromise based on the evidence examined.
-
-The alert's configured High severity must not be confused with a confirmed high-severity security incident.
-
 ## 8. MITRE ATT&CK Mapping
 
 | Technique | ID | Relevance |
-|---|---|---|
+|:---|:---:|:---|
 | Command and Scripting Interpreter: PowerShell | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | PowerShell was used to execute the encoded command |
 
-Base64 encoding is not encryption. Encoded PowerShell is not inherently malicious. Investigation should consider the user, host, process path, command content, parent process, script-block evidence, and surrounding activity.
+Base64 encoding is not encryption. Encoded PowerShell is not inherently malicious. Investigation should consider the user, host, process path, command content, parent process, script-block evidence and surrounding activity.
 
 ## 9. Dashboard and Reporting
-
-**Dashboard:** `Windows PowerShell Encoded Command Monitoring`
-
-The dashboard contains four panels:
 
 1. Encoded PowerShell Executions by User.
 2. Recent Encoded PowerShell Process Events.
 3. PowerShell Script Block Logging (4104).
 4. Encoded PowerShell Activity Over Time.
 
-The dashboard uses a 24-hour display window so that the controlled test events remain visible.
-
-The 4104 panel is supporting investigation evidence. Script blocks containing Base64-related commands or encoded-command strings are not automatically malicious.
 
 ## 10. Final Validation
 
 | Validation item | Recorded result |
-|---|---|
+|:---|:---|
 | PowerShell Script Block Logging enabled | Verified |
 | PowerShell Operational events collected | Verified |
 | Process Creation auditing enabled | Verified |
@@ -297,7 +281,7 @@ The 4104 panel is supporting investigation evidence. Script blocks containing Ba
 | Alert triggered | Confirmed |
 | Dashboard created and saved | Confirmed |
 
-## 11. Lessons Learned and Limitations
+## 11. Learning
 
 - Base64 encoding is not encryption.
 - Encoded PowerShell commands are not automatically malicious.
@@ -309,15 +293,6 @@ The 4104 panel is supporting investigation evidence. Script blocks containing Ba
 - Scheduled detection must be validated with a fresh event inside its operational search window.
 - The recorded Event 4104 process ID was not accompanied by a matching Event 4688 process ID in the source evidence.
 
-**Screenshot evidence:** Add genuine screenshots of the 4688 detection result, 4104 script-block event, triggered alert, and dashboard if available. Do not create placeholder images and present them as evidence.
-
-Suggested paths:
-
-- `evidence/windows/windows-powershell-4688-detection.png`
-- `evidence/windows/windows-powershell-4104-scriptblock.png`
-- `evidence/windows/windows-powershell-alert.png`
-- `evidence/windows/windows-powershell-dashboard.png`
-
 ---
-
-**Stage outcome:** The controlled encoded PowerShell command was recorded in Event 4688, supporting script-block evidence was observed in Event 4104, the Splunk detection and scheduled alert were validated, and the dashboard was created and saved. The test was authorized and no compromise was confirmed by the evidence examined.
+**Outcome:** 
+The controlled encoded PowerShell command was recorded in Event 4688, supporting script-block evidence was observed in Event 4104, the Splunk detection and scheduled alert were validated and the dashboard was created and saved.
