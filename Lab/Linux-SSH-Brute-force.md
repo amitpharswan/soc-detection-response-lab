@@ -2,12 +2,11 @@
 
 ## 1. Overview
 
-This lab simulated repeated incorrect SSH password attempts against a Linux account. The objective was to detect the failed logons in Splunk, validate a scheduled alert, and investigate the resulting activity.
+This lab simulated repeated incorrect SSH password attempts against a Linux account. The objective was to detect the failed logons in Splunk, validate a scheduled alert and investigate the resulting activity.
 
 | Metadata | Details |
-|---|---|
+|:---|:---|
 | Scenario | Linux SSH password-guessing simulation |
-| Date | 22 November 2026 |
 | Source | Kali Linux — `192.168.64.6` |
 | Target | Ubuntu Linux — `amit-QEMU-Virtual-Machine` (`192.168.64.5`) |
 | Target account | `victim` |
@@ -39,8 +38,8 @@ These events were not present in the original forwarded source when first search
 
 They must not be described as events that were originally forwarded live from `/var/log/auth.log`. The reason the original monitor did not forward those historical events at the time was not established.
 
-| Time (22 November 2026, IST) | Target account | Source IP |
-|---|---|---|
+| Time | Target account | Source IP |
+|:---|:---|:---|
 | 08:54:02 | `victim` | `192.168.64.6` |
 | 08:54:11 | `victim` | `192.168.64.6` |
 | 08:54:15 | `victim` | `192.168.64.6` |
@@ -60,8 +59,8 @@ This confirmed that the normal authentication log forwarding path was working at
 
 ### Fresh controlled tests
 
-| Test time (22 November 2026, IST) | Failed attempts | Observed result |
-|---|---:|---|
+| Test time | Failed attempts | Observed result |
+|:---|:---:|:---|
 | 09:31:23–09:31:46 | 5 | Detection result returned with 5 failures |
 | 09:33:47–09:33:56 | 3 | Isolated search returned no detection result |
 | 09:31–09:33 combined rolling 10-minute search | 8 | Rolling search combined both test runs |
@@ -70,7 +69,7 @@ This confirmed that the normal authentication log forwarding path was working at
 The six failures in the 09:50 test were recorded as follows:
 
 | Time | SSH source port |
-|---|---:|
+|:---|:---:|
 | 09:50:37.075 | 34380 |
 | 09:50:41.751 | 34380 |
 | 09:50:46.371 | 34380 |
@@ -114,7 +113,7 @@ index=main host="amit-QEMU-Virtual-Machine" source="/var/log/auth.log" earliest=
 The `rex` command extracts fields from the raw SSH message.
 
 | Field | Purpose |
-|---|---|
+|:---|:---|
 | `target_user` | Account being targeted |
 | `source_ip` | System generating the failed attempts |
 | `source_port` | Client-side TCP source port for the SSH connection |
@@ -147,20 +146,18 @@ The search:
 5. Returns a result when the count reaches five or more.
 6. Displays the first and last event times and the observed source ports.
 
-The search uses a rolling ten-minute window. It does not create fixed ten-minute buckets and does not distinguish individual SSH sessions. Attempts from the same source and account can be combined if they fall within the search window.
-
 ### 3.5 Observed detection result
 
 The scheduled alert's View Results page showed:
 
 | First seen | Last seen | Source IP | Target account | Source ports | Failures |
-|---|---|---|---|---|---:|
+|:---|:---|:---|:---|:---|:---:|
 | 2026-11-22 09:50:37 | 2026-11-22 09:51:06 | `192.168.64.6` | `victim` | `34380`, `50264` | 6 |
 
 ### 3.6 Threshold validation
 
 | Test | Search result | Expected behavior | Outcome |
-|---|---|---|---|
+|:---|:---|:---|:---|
 | Five failures in the 09:31 test | Detection result with 5 | Meet threshold | Passed |
 | Three failures in isolated 09:33 window | No result | Remain below threshold | Passed |
 | Combined 09:31 and 09:33 rolling 10-minute search | 8 failures | Rolling window can include both runs | Observed |
@@ -169,7 +166,7 @@ The scheduled alert's View Results page showed:
 ### 3.7 Scheduled alert configuration
 
 | Setting | Configured value |
-|---|---|
+|:---|:---|
 | Alert name | `Linux - SSH Brute Force Detection` |
 | Alert type | Scheduled |
 | Schedule | Every five minutes (`*/5 * * * *`) |
@@ -197,23 +194,14 @@ The alert editor's selected time range was Last 15 minutes, while the SPL itself
 - The alert editor's time range was Last 15 minutes, while the SPL restricted the search to ten minutes.
 - The cause of the initial historical-event forwarding gap was not established.
 
-**Screenshot evidence to add:** Save a genuine screenshot of the operational SPL result as `evidence/linux/linux-ssh-bruteforce-detection.png`.
-
-```markdown
-![Splunk Linux SSH brute-force detection result](../../evidence/linux/linux-ssh-bruteforce-detection.png)
-```
-
-The screenshot was not supplied with this document. Add the actual Splunk screenshot before publishing.
 
 ## 4. MITRE ATT&CK Mapping
 
 | Field | Mapping |
-|---|---|
+|:---|:---|
 | Tactic | Credential Access |
 | Technique | [T1110 — Brute Force](https://attack.mitre.org/techniques/T1110/) |
 | Sub-technique | [T1110.001 — Password Guessing](https://attack.mitre.org/techniques/T1110/001/) |
-
-**Justification:** The controlled test used repeated incorrect passwords against one account. Ubuntu recorded repeated `Failed password` events for `victim` from the same source IP. This behavior is consistent with password guessing. The test does not demonstrate password spraying, credential stuffing, password cracking, or successful compromise.
 
 ## 5. SOC Investigation and Triage
 
@@ -236,8 +224,8 @@ The screenshot was not supplied with this document. Add the actual Splunk screen
 
 ### Investigation timeline
 
-| Time (22 November 2026, IST) | Event | Finding |
-|---|---|---|
+| Time | Event | Finding |
+|:---|:---|:---|
 | 09:50:10 | GDM authentication failure | Separate graphical-login event |
 | 09:50:35 | SSH PAM authentication failure | SSH authentication attempt from `192.168.64.6` |
 | 09:50:37–09:50:46 | Three failed passwords | SSH process `5823`, source port `34380` |
@@ -330,13 +318,6 @@ passwordauthentication yes
 
 No successful SSH authentication was identified in the reviewed `09:45–10:15` window. No active logged-in user or established SSH connection was shown by the later host checks.
 
-**Screenshot evidence to add:** Save genuine screenshots of the investigation timeline and alert results as:
-
-- `evidence/linux/linux-ssh-investigation-timeline.png`
-- `evidence/linux/linux-ssh-alert-results.png`
-
-The screenshots were not supplied with this document. Add the actual screenshots before publishing.
-
 ## 6. Response and Remediation
 
 ### Actions performed
@@ -356,19 +337,6 @@ The screenshots were not supplied with this document. Add the actual screenshots
 - Restrict SSH access to trusted source addresses when practical.
 - Continue monitoring failed and successful SSH authentication events.
 - Review local accounts and disable accounts that are no longer required.
-
-No SSH configuration changes or account-locking actions were documented as completed during this investigation.
-
-## 7. Lessons Learned and Visibility Gaps
-
-- A marker generated with `logger` appeared in Splunk from `/var/log/auth.log`, confirming that the normal forwarding path was working at the time of the check.
-- The initial historical 08:54 failures were not present in the original forwarded source when first searched. They were recovered and ingested separately. The cause of the initial ingestion gap was not established.
-- The operational detection uses the `main` index, Ubuntu host, and `/var/log/auth.log` source.
-- The search extracts the required fields with `rex` from the raw SSH event.
-- The operational search uses a rolling ten-minute window and groups by source IP and target account. It can combine multiple SSH sessions from the same source and account.
-- The dashboard uses fixed ten-minute buckets, so its results can differ from the rolling-window scheduled alert.
-- The alert runs every five minutes and is therefore scheduled, not instantaneous.
-- Password authentication remained enabled in the observed SSH configuration. This is a hardening opportunity, not evidence of compromise.
 
 ---
 
